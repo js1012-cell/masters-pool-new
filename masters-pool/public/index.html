@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Boys Masters Pool 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #1a3a2a;
+    --green-mid: #2d5a3d;
+    --green-light: #4a8c5c;
+    --gold: #c9a84c;
+    --gold-light: #f0d980;
+    --red: #c0392b;
+    --white: #fdfcf8;
+    --gray-light: #f4f2ed;
+    --gray-mid: #d0cdc6;
+    --text: #1c1a17;
+    --text-muted: #7a7770;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--white); color: var(--text); min-height: 100vh; }
+
+  .hero {
+    background: var(--green-dark);
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-flag { font-size: 28px; margin-bottom: 6px; }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 5vw, 34px);
+    color: var(--gold-light);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+  }
+  .hero-sub { font-size: 12px; color: rgba(255,255,255,.5); margin-top: 5px; letter-spacing: .08em; text-transform: uppercase; }
+  .hero-rules { display: flex; justify-content: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .rule-chip {
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(201,168,76,.3);
+    color: rgba(255,255,255,.75);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .statusbar {
+    background: var(--green-mid);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .status-left { display: flex; align-items: center; gap: 8px; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #4cff8a; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.3} }
+  .live-dot.ok { animation: pulse 1.5s infinite; }
+  .live-dot.warn { background: #f59e0b; animation: none; }
+  .status-txt { font-size: 12px; color: rgba(255,255,255,.8); }
+  .refresh-btn {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    color: white;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background .2s;
+  }
+  .refresh-btn:hover { background: rgba(255,255,255,.22); }
+  .refresh-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .tabs-wrap {
+    padding: 14px 16px 0;
+    border-bottom: 1px solid var(--gray-mid);
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 7px 16px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color .15s;
+  }
+  .tab.active { color: var(--green-dark); border-bottom-color: var(--green-mid); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  .content { padding: 16px; max-width: 820px; margin: 0 auto; }
+
+  .winner-banner {
+    background: linear-gradient(135deg, #1a3a2a, #2d5a3d);
+    color: white;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .winner-trophy { font-size: 22px; }
+  .winner-info strong { font-size: 15px; font-weight: 700; color: var(--gold-light); }
+
+  .lb-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .lb-table thead th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--gray-mid);
+    background: var(--gray-light);
+  }
+  .lb-table thead th:nth-child(3),
+  .lb-table thead th:last-child { text-align: right; }
+  .team-row { cursor: pointer; border-bottom: 1px solid var(--gray-light); transition: background .1s; }
+  .team-row:hover, .team-row.expanded { background: #f0f7f2; }
+  .team-row td { padding: 11px 10px; vertical-align: middle; }
+  .pos-cell { width: 36px; font-weight: 600; color: var(--text-muted); font-size: 13px; }
+  .pos-cell.gold-pos { color: var(--gold); }
+  .tname { font-weight: 600; font-size: 14px; }
+  .tsub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .score-cell { text-align: right; font-weight: 700; font-size: 16px; width: 70px; }
+  .score-cell.under { color: var(--green-light); }
+  .score-cell.over { color: var(--red); }
+  .count-cell { text-align: right; font-size: 12px; color: var(--text-muted); width: 60px; }
+
+  .detail-row td { padding: 0; }
+  .detail-inner { padding: 10px 14px 14px; background: #f0f7f2; border-bottom: 1px solid #c8dfc8; }
+  .golfer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 7px; margin-top: 8px; }
+  .gcard { background: white; border: 1px solid var(--gray-mid); border-radius: 8px; padding: 8px 10px; }
+  .gcard.counting { border-color: var(--green-light); border-width: 1.5px; }
+  .gcard.dropped { opacity: .45; }
+  .gcard.mc { border-color: var(--red); }
+  .g-name { font-size: 12px; font-weight: 600; }
+  .g-score { font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .g-score.under { color: var(--green-light); }
+  .g-score.over { color: var(--red); }
+  .g-badge { display: inline-block; font-size: 9px; font-weight: 600; padding: 1px 5px; border-radius: 3px; margin-top: 3px; text-transform: uppercase; letter-spacing: .04em; }
+  .g-badge.counting { background: #d4edda; color: #1a5c2a; }
+  .g-badge.dropped { background: #eee; color: #888; }
+  .g-badge.mc { background: #fde8e8; color: #9b1c1c; }
+
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+  .legend span { display: flex; align-items: center; gap: 4px; }
+  .ldot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .state-box { text-align: center; padding: 3rem 1rem; color: var(--text-muted); }
+  .spinner { width: 28px; height: 28px; border: 3px solid var(--gray-mid); border-top-color: var(--green-mid); border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error-box { background: #fff8f0; border: 1px solid #f5c6a0; border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; font-size: 13px; color: #7a4010; }
+  .footnote { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--gray-light); }
+
+  @media (max-width: 480px) {
+    .golfer-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-flag">⛳</div>
+  <h1>The Boys Masters Pool 2026</h1>
+  <p class="hero-sub">Augusta National · Apr 9–12, 2026</p>
+  <div class="hero-rules">
+    <span class="rule-chip">Top 4 of 6 golfers count</span>
+    <span class="rule-chip">Worst 2 dropped</span>
+    <span class="rule-chip">Missed cut = +6/round</span>
+    <span class="rule-chip">Daily winner $20</span>
+  </div>
+</div>
+
+<div class="statusbar">
+  <div class="status-left">
+    <div class="live-dot ok" id="live-dot"></div>
+    <span class="status-txt" id="status-txt">Loading scores…</span>
+  </div>
+  <button class="refresh-btn" id="refresh-btn" onclick="loadScores()">↻ Refresh</button>
+</div>
+
+<div class="tabs-wrap">
+  <button class="tab active" onclick="setTab('tournament',this)">Tournament</button>
+  <button class="tab" onclick="setTab('R1',this)">Round 1</button>
+  <button class="tab" onclick="setTab('R2',this)">Round 2</button>
+  <button class="tab" onclick="setTab('R3',this)">Round 3</button>
+  <button class="tab" onclick="setTab('R4',this)">Round 4</button>
+</div>
+
+<div class="content">
+  <div id="main-content">
+    <div class="state-box"><div class="spinner"></div><p>Fetching live scores…</p></div>
+  </div>
+  <p class="footnote">Scores via ESPN · Auto-refreshes every 60 seconds · Built for The Boys 🏌️</p>
+</div>
+
+<script>
+const TEAMS = {
+  "Bmo":   ["John Rahm","Cameron Young","Min Woo Lee","Viktor Hovland","Si Woo Kim","JJ Spaun"],
+  "Buyds": ["Scottie Scheffler","Matt Fitzpatrick","Robert MacIntyre","Chris Gotterup","Akshay Bhatia","Jake Knapp"],
+  "P":     ["Scottie Scheffler","Ludvig Aberg","Collin Morikawa","Justin Rose","Corey Connors","Tyrrell Hatton"],
+  "Stato": ["Bryson DeChambeau","Hideki Matsuyama","Collin Morikawa","Min Woo Lee","Si Woo Kim","Sepp Straka"],
+  "Rubes": ["John Rahm","Cameron Young","Justin Rose","Robert MacIntyre","Akshay Bhatia","Jake Knapp"],
+  "Marc":  ["Scottie Scheffler","Cameron Young","Robert MacIntyre","Jordan Spieth","Justin Thomas","JJ Spaun"],
+  "Nish":  ["Bryson DeChambeau","Cameron Young","Collin Morikawa","Chris Gotterup","Akshay Bhatia","Adam Scott"],
+  "Dave":  ["Scottie Scheffler","Tommy Fleetwood","Brooks Koepka","Justin Rose","Patrick Cantlay","JJ Spaun"],
+  "Manny": ["Scottie Scheffler","Ludvig Aberg","Robert MacIntyre","Chris Gotterup","Akshay Bhatia","Sepp Straka"],
+  "Rhino": ["Bryson DeChambeau","Ludvig Aberg","Jordan Spieth","Patrick Reed","Justin Thomas","Max Homa"],
+  "Garz":  ["Scottie Scheffler","Cameron Young","Min Woo Lee","Patrick Reed","Akshay Bhatia","Jake Knapp"],
+  "PR":    ["Scottie Scheffler","Ludvig Aberg","Justin Rose","Chris Gotterup","Justin Thomas","Patrick Cantlay"],
+  "Dev":   ["Scottie Scheffler","Xander Schauffele","Brooks Koepka","Min Woo Lee","Si Woo Kim","Akshay Bhatia"]
+};
+
+const PAR = 72;
+let playerData = {};
+let currentRound = 1;
+let currentTab = 'tournament';
+let expandedTeam = null;
+
+function normName(n) {
+  return n.toLowerCase().replace(/[^a-z\s]/g,'').replace(/\s+/g,' ').trim();
+}
+
+async function loadScores() {
+  const btn = document.getElementById('refresh-btn');
+  btn.disabled = true;
+  document.getElementById('status-txt').textContent = 'Refreshing…';
+
+  try {
+    // This hits our own Vercel server function — no CORS issue!
+    const res = await fetch('/api/scores');
+    if (!res.ok) throw new Error(`Server error ${res.status}`);
+    const data = await res.json();
+
+    const event = data.events?.[0] || data;
+    const competition = event.competitions?.[0] || event;
+    const competitors = competition.competitors || [];
+    if (!competitors.length) throw new Error('No player data');
+
+    currentRound = competition.status?.period || 1;
+    playerData = {};
+
+    competitors.forEach(c => {
+      const name = c.athlete?.displayName || c.athlete?.fullName || '';
+      if (!name) return;
+
+      const rounds = [null, null, null, null];
+      (c.linescores || []).forEach((ls, i) => {
+        if (i < 4) {
+          const v = parseInt(ls.value);
+          if (!isNaN(v) && v > 50) rounds[i] = v;
+        }
+      });
+
+      let total = null;
+      const sv = c.score?.displayValue ?? c.score?.value;
+      if (sv !== undefined && sv !== null && sv !== '') {
+        if (sv === 'E') total = 0;
+        else { const n = parseInt(sv); if (!isNaN(n)) total = n; }
+      }
+
+      const statusDesc = (c.status?.type?.description || c.status?.type?.name || '').toLowerCase();
+      const missedCut = statusDesc.includes('cut') || c.status?.type?.id === '5';
+
+      playerData[normName(name)] = { name, total, rounds, missedCut };
+    });
+
+    document.getElementById('live-dot').className = 'live-dot ok';
+    document.getElementById('status-txt').textContent = `Updated ${new Date().toLocaleTimeString()} · Round ${currentRound} · ESPN`;
+
+  } catch(err) {
+    document.getElementById('live-dot').className = 'live-dot warn';
+    document.getElementById('status-txt').textContent = 'Fetch failed — tap ↻ Refresh to retry';
+    console.warn('Fetch error:', err.message);
+  }
+
+  btn.disabled = false;
+  render();
+}
+
+function getScore(playerName, tab) {
+  const key = normName(playerName);
+  let p = playerData[key];
+  if (!p) {
+    const last = playerName.split(' ').pop().toLowerCase();
+    const found = Object.keys(playerData).find(k => k.split(' ').pop() === last);
+    if (found) p = playerData[found];
+  }
+  if (!p) return null;
+
+  if (tab === 'tournament') {
+    if (p.missedCut) {
+      const played = p.rounds.filter(r => r !== null).length;
+      const penalty = Math.max(0, 4 - played) * 6;
+      const scorePlayed = p.rounds.filter(r=>r!==null).reduce((s,r)=>s+(r-PAR),0);
+      return { score: scorePlayed + penalty, missedCut: true, name: p.name };
+    }
+    return { score: p.total, missedCut: false, name: p.name };
+  } else {
+    const rIdx = parseInt(tab.replace('R','')) - 1;
+    if (p.missedCut && (p.rounds[rIdx] === null || p.rounds[rIdx] === undefined)) {
+      return { score: 6, missedCut: true, name: p.name };
+    }
+    const rs = p.rounds[rIdx];
+    if (rs === null || rs === undefined) return { score: null, missedCut: false, name: p.name };
+    return { score: rs - PAR, missedCut: false, name: p.name };
+  }
+}
+
+function calcTeam(name, tab) {
+  const golfers = TEAMS[name];
+  const scores = golfers.map(g => ({ name: g, ...(getScore(g, tab) || { score: null, missedCut: false }) }));
+  const valid = scores.filter(s => s.score !== null);
+  if (!valid.length) return { total: null, counting: [], dropped: [], scores };
+  const sorted = [...valid].sort((a,b) => a.score - b.score);
+  const counting = sorted.slice(0,4);
+  const dropped = sorted.slice(4);
+  return { total: counting.reduce((s,g)=>s+g.score,0), counting, dropped, scores };
+}
+
+function fmt(s) {
+  if (s === null || s === undefined) return '–';
+  if (s === 0) return 'E';
+  return s > 0 ? '+'+s : ''+s;
+}
+function sc(s) {
+  if (s === null) return '';
+  return s < 0 ? 'under' : s > 0 ? 'over' : '';
+}
+
+function setTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  expandedTeam = null;
+  render();
+}
+
+function toggleTeam(name) {
+  expandedTeam = expandedTeam === name ? null : name;
+  render();
+}
+
+function render() {
+  const hasData = Object.keys(playerData).length > 0;
+  const teams = Object.keys(TEAMS).map(n => ({ name: n, ...calcTeam(n, currentTab) }));
+  teams.sort((a,b) => {
+    if (a.total===null && b.total===null) return 0;
+    if (a.total===null) return 1;
+    if (b.total===null) return -1;
+    return a.total - b.total;
+  });
+
+  let html = '';
+
+  if (currentTab !== 'tournament' && teams.length && teams[0].total !== null) {
+    const w = teams[0];
+    html += `<div class="winner-banner">
+      <span class="winner-trophy">🏆</span>
+      <div class="winner-info">
+        <div style="font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.06em">${currentTab} Leader · $20 Prize</div>
+        <strong>${w.name}</strong>
+        <span style="color:rgba(255,255,255,.7);font-size:13px;margin-left:8px">${fmt(w.total)}</span>
+      </div>
+    </div>`;
+  }
+
+  if (!hasData) {
+    html += `<div class="error-box">⚠️ Could not load scores. Tap <strong>↻ Refresh</strong> to try again.</div>`;
+  }
+
+  let pos = 1;
+  let rows = '';
+  teams.forEach(t => {
+    const p = t.total === null ? '–' : pos++;
+    const isOpen = expandedTeam === t.name;
+    const cntNames = t.counting.map(g => g.name.split(' ').slice(-1)[0]).join(', ');
+    const hasMC = t.scores.some(g => g.missedCut);
+
+    rows += `<tr class="team-row${isOpen?' expanded':''}" onclick="toggleTeam('${t.name}')">
+      <td class="pos-cell${p===1?' gold-pos':''}">${p}</td>
+      <td>
+        <div class="tname">${t.name}</div>
+        <div class="tsub">${cntNames || (hasData ? 'No scores yet' : '–')}</div>
+        ${hasMC ? '<div style="font-size:10px;color:#b45309;margin-top:2px">⚠ MC player(s)</div>' : ''}
+      </td>
+      <td class="score-cell ${sc(t.total)}">${fmt(t.total)}</td>
+      <td class="count-cell">${t.counting.length}/6</td>
+    </tr>`;
+
+    if (isOpen) {
+      let cards = '';
+      TEAMS[t.name].forEach(g => {
+        const s = t.scores.find(x => x.name === g);
+        const isCounting = t.counting.some(c => c.name === g);
+        const isDropped = t.dropped.some(d => d.name === g);
+        const isMC = s && s.missedCut;
+        let cc = 'gcard', badge = '';
+        if (isMC) { cc+=' mc'; badge='<span class="g-badge mc">MC +6</span>'; }
+        else if (isCounting) { cc+=' counting'; badge='<span class="g-badge counting">counting</span>'; }
+        else if (isDropped) { cc+=' dropped'; badge='<span class="g-badge dropped">dropped</span>'; }
+        const sv = s ? s.score : null;
+        cards += `<div class="${cc}"><div class="g-name">${g}</div><div class="g-score ${sc(sv)}">${fmt(sv)}</div>${badge}</div>`;
+      });
+
+      rows += `<tr class="detail-row"><td colspan="4"><div class="detail-inner">
+        <div class="legend">
+          <span><span class="ldot" style="background:#4a8c5c"></span>Counting (top 4)</span>
+          <span><span class="ldot" style="background:#aaa"></span>Dropped (worst 2)</span>
+          <span><span class="ldot" style="background:#c0392b"></span>Missed cut (+6/round)</span>
+        </div>
+        <div class="golfer-grid">${cards}</div>
+      </div></td></tr>`;
+    }
+  });
+
+  html += `<table class="lb-table">
+    <thead><tr><th>Pos</th><th>Team</th><th>Score</th><th>Count</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+
+  document.getElementById('main-content').innerHTML = html;
+}
+
+loadScores();
+setInterval(loadScores, 60000);
+</script>
+</body>
+</html>
